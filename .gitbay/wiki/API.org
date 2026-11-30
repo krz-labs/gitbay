@@ -2,7 +2,7 @@
 
 * The JSON API
 
-One endpoint fronts the entire command registry — everything the SSH
+One endpoint fronts the entire command registry: everything the SSH
 control plane can do, current and future, with identical semantics.
 Disabled by default; the instance must set:
 
@@ -49,7 +49,7 @@ Request body:
  "stdin": "optional body for --file - style input"}
 #+end_src
 
-=argv= is real argv — no shell, no quoting rules. The response is the
+=argv= is real argv: no shell, no quoting rules. The response is the
 command's own JSON envelope with =exit_code= added, plus =stderr= when
 the command wrote diagnostics:
 
@@ -60,7 +60,7 @@ the command wrote diagnostics:
 HTTP status maps the exit code: 0→200, 2→400, 3→404, 4→403, else 500.
 Commands that emit raw text rather than an envelope (=help=, =mr diff=)
 come wrapped as ={"output": "..."}=. Git transport commands are refused
-by name; the token commands are not — a full-scope token can mint,
+by name; the token commands are not: a full-scope token can mint,
 list and revoke tokens the same way it can run anything else.
 
 #+begin_src sh
@@ -84,8 +84,8 @@ curl -s -H "Authorization: Bearer $TOKEN" \
 
 ** The dashboard read
 
-=dashboard= returns the account aggregate — pinned repositories, open
-merge requests, assigned issues, recent builds — in one call:
+=dashboard= returns the account aggregate (pinned repositories, open
+merge requests, assigned issues, recent builds) in one call:
 
 #+begin_src sh
 curl -s -H "Authorization: Bearer $TOKEN" \
@@ -166,7 +166,7 @@ history. Over the JSON API it goes in the request's =stdin= field.
 Every event this forge records, and so every name =--events= may take.
 The server holds the same list as =control.EventKinds=, and a test
 fails if the code emits something not listed or lists something it never
-emits — so this is the whole set, not a sample. =webhook add= refuses a
+emits, so this is the whole set, not a sample. =webhook add= refuses a
 name that is not one of them, since a subscription to a typo would
 silently never fire.
 

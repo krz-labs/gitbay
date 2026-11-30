@@ -1,6 +1,6 @@
 #+title: contributing to gitbay
 
-Development happens on [[https://gitbay.org/krz/gitbay][gitbay.org]] — gitbay is built with gitbay. GitHub
+Development happens on [[https://gitbay.org/krz/gitbay][gitbay.org]]: gitbay is built with gitbay. GitHub
 is not used.
 
 * Getting an account
@@ -51,7 +51,7 @@ hold you to:
   enforces reachability, and the CLI stays a thin passthrough
 - one source of truth: SSH and the JSON API front the same handlers
 - the forge never executes repository content, and there is no server
-  signing key — server-created commits are honestly unsigned
+  signing key; server-created commits are honestly unsigned
 - private repositories are indistinguishable from nonexistent ones on
   every surface
 - all git access goes through the =git= binary; no go-git
@@ -66,7 +66,7 @@ surrounding code; keep diffs surgical.
 * Issues
 
 File at [[https://gitbay.org/krz/gitbay/issues][the tracker]] (=gitbay issue create= from a clone). Check
-the [[https://gitbay.org/krz/gitbay/wiki/Roadmap][roadmap]] (in the wiki) first — it maps the filed issues to phases.
+the [[https://gitbay.org/krz/gitbay/wiki/Roadmap][roadmap]] (in the wiki) first; it maps the filed issues to phases.
 
 * License
 

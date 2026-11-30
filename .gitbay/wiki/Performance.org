@@ -9,8 +9,8 @@ running the CI runner, the mirror worker, and the scheduler.
 * Summary
 
 The import took 41.5 seconds end to end. Every core page rendered in
-under a second against the full history; the heaviest operations —
-blame on a 7,000-line file and full-clone pack generation — cost what
+under a second against the full history; the heaviest operations
+(blame on a 7,000-line file and full-clone pack generation) cost what
 git itself costs, and nothing else. Load peaked at 0.42 and memory
 held near 190MB through the entire run. A full anonymous HTTPS clone
 of all 82,056 commits completed in 17 seconds and round-tripped with
@@ -39,7 +39,7 @@ an identical commit count.
 gitbay keeps no object database of its own: transports stream through
 =git upload-pack=, object reads go through =git cat-file --batch=, and
 blame, grep, and archives are the git binary doing what it already does
-well. The forge's own work — auth, policy, rendering — is milliseconds
+well. The forge's own work (auth, policy, rendering) is milliseconds
 around that. Metadata lives in one SQLite file in WAL mode, which at
 this scale never appears in a profile.
 

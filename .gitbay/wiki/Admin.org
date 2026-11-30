@@ -10,7 +10,7 @@ Build from source (=go build ./cmd/gitbayd=), install via the vanity
 module path (=go install github.com/krz-labs/gitbay/cmd/gitbayd@latest=), or use
 a release build: =deploy/release.sh <tag>= cross-compiles reproducible
 linux/amd64, linux/arm64, and darwin/arm64 binaries, each gzipped, with
-a SHA256SUMS manifest over the =.gz= files (CGO off, trimpath, stripped —
+a SHA256SUMS manifest over the =.gz= files (CGO off, trimpath, stripped;
 the decompressed binary is byte-identical per commit and toolchain).
 
 #+begin_src sh
@@ -24,7 +24,7 @@ chown gitbay:gitbay /etc/gitbay/secret.key
 #+end_src
 
 =admin secrets init= refuses when the key file already exists, so a
-reinstall on the same host should skip it — =deploy/install.sh= does
+reinstall on the same host should skip it. =deploy/install.sh= does
 this with a file check before running it.
 
 =deploy/= in the source tree has a cloud-init file, a hardened systemd
@@ -35,7 +35,7 @@ the unit's =AmbientCapabilities=CAP_NET_BIND_SERVICE= covers ports
 ** The SSH port decision
 
 - =ssh.mode = "embedded"= (default): gitbayd itself listens, normally on
-  22 — move the host's admin sshd to another port. Remotes read
+  22; move the host's admin sshd to another port. Remotes read
   =git@host:owner/repo= with no port gymnastics.
 - =ssh.mode = "system"=: the host sshd owns 22 and invokes gitbayd via
   =AuthorizedKeysCommand=:
@@ -84,7 +84,7 @@ validation still prints, followed by the contradiction.
 - =addr= (=:443=), =tls= — =acme= | =files= | =off=.
 - =acme=: certificates via TLS-ALPN-01 on the HTTPS port, cached at
   =<root>/acme=; =acme_email= for the CA account; =acme_http_addr=
-  (=:80=, ="off"= to disable) adds HTTP-01 and an https redirect —
+  (=:80=, ="off"= to disable) adds HTTP-01 and an https redirect;
   failing to bind it is a warning, not fatal. Requires an =https://=
   site_url with a public DNS name.
 - =files=: =cert_file= + =key_file=.
@@ -321,7 +321,7 @@ operator-supplied provider key. Off unless configured.
   bundle id; a self-hoster who wants push ships their own iOS build
   under their own bundle id, with its own =.p8= key from their own
   developer account, and points =topic= at that id. There is no way to
-  push to someone else's build, by design — this is Apple's model, not
+  push to someone else's build, by design: this is Apple's model, not
   gitbay's.
 - =environment= — =production= or =sandbox=, naming the APNs host
   rather than taking a URL, so a typo cannot aim the key at a host that
@@ -471,7 +471,7 @@ The instance's code scan, which a repository admin turns on with
   chosen one; within the range.
 - =hour= (4) — the hour, UTC, every scan is due. =repo security run=
   queues one now.
-- =schedule= is gone; a config that sets it is refused at load.
+- A config that sets =schedule= is refused at load.
 - =steps= — shell steps that write SARIF into =$GITBAY_RESULTS=. The
   default runs Opengrep with the rules in the image at
   =/opt/opengrep-rules=.
@@ -541,8 +541,7 @@ backfills is a wrapper that dispatches the registry command of the same
 name as the host: an admin context with no account behind it, so its
 audit rows carry no actor and =source: host=. The same commands run in an
 instance admin's SSH session (=ssh git@<host> admin ...=) and write the
-same rows with the key fingerprint as source. One implementation, two
-credentials.
+same rows with the key fingerprint as source.
 
 #+begin_src sh
 gitbayd admin user create alice --key alice.pub --email a@example.org --verified [--admin]
@@ -552,7 +551,7 @@ gitbayd admin invite --email b@example.org       # mails a code; prints it if no
 
 "Verified" means SMTP-confirmed or host-admin-asserted; the database
 records which. Verified emails are what make commit signatures
-meaningful — an unverified address never produces a =verified= badge.
+meaningful: an unverified address never produces a =verified= badge.
 
 * Audit and account control
 
@@ -570,7 +569,7 @@ Refusals are recorded up to ten a minute per account and 600 a minute
 across the instance; past either, one =refused.throttled= row stands
 for the rest of that minute. The caps bound the embedded listener, the
 web and the API; under =ssh.mode = "system"= each =gitbayd shell=
-connection counts separately. Secrets never appear — they travel on
+connection counts separately. Secrets never appear; they travel on
 stdin, never in argv.
 
 Each row carries the SHA-256 of the row before it. =gitbayd admin audit
@@ -625,7 +624,7 @@ each account's state and =last_seen=, the newest use of any of its SSH
 keys or API tokens. =admin user show= adds the keys with their last use,
 each address with how it was verified, PGP keys, org roles, the owned
 repository count, API token names, and live browser sessions. Both are
-Both are refused to non-admins, like =audit=, on every surface.
+refused to non-admins, like =audit=, on every surface.
 
 =/admin/users= is the same list in a browser, linked from the admin
 page: the state filter the command takes, keyset paging on its cursor,
@@ -658,7 +657,7 @@ Each lands in the audit log as =admin repo.<action>= naming the
 repository, on top of the =cmd= row every mutating command gets.
 
 =limits.ssh_auth_rate= (10) throttles per-IP authentication *failures*
-per minute — successful auths never count and clear the slate.
+per minute; successful auths never count and clear the slate.
 =limits.max_pack_bytes= is enforced as =receive.maxInputSize= on every
 push.
 
@@ -704,7 +703,7 @@ for admins. Anyone else gets a 404 there.
 A dead-lettered mail is logged as =notification dead-lettered mail=<id>=,
 with the address redacted out of the relay's error. The id is the queue
 row: find it in the Mail table on =/admin=, or in =dashboard --json=,
-where the recipient and the unredacted error are. That is deliberate —
+where the recipient and the unredacted error are. That is deliberate;
 see the Threat-Model page.
 
 * Maintenance
@@ -720,8 +719,8 @@ gitbayd admin gc --lfs               # also drop LFS objects no pointer names (o
 A history rewrite leaves the commits it removed reachable through
 =refs/merge-requests/N/head= of the merge requests that landed them, so
 they stay fetchable by anyone who can read the repository. Nothing drops
-a head ref on its own — an open or source-gone MR is merged through it,
-and a merged or closed one keeps its diff readable through it — so the
+a head ref on its own (an open or source-gone MR is merged through it,
+and a merged or closed one keeps its diff readable through it), so the
 cleanup is a command an instance admin runs, naming the MRs:
 
 #+begin_src sh
@@ -830,7 +829,7 @@ Two timers, because the two halves of the data have different exposure.
   writes the SQLite snapshot alone, last 48 kept. A few MB against the
   full archive's hundreds, which is what makes the frequency affordable.
 
-The split follows what a loss would actually cost. Repositories are git,
+The split follows what a loss would cost. Repositories are git,
 so a mirror or any clone is a second copy; the database is the only copy
 of issues, merge requests, comments and review state. So the recovery
 point is about an hour for the data that exists nowhere else, and a day
@@ -1067,8 +1066,8 @@ rather than multiplying the host's load.
 =admin runners= shows which account each runner polls as, and what each
 may claim. A runner key claims builds only for the repositories it is
 attached to: with none attached it claims nothing, and =-repos= may only
-narrow within them. An admin's full-scope key claims any repository —
-that is what =-repos= was for — and still works for the protocol during
+narrow within them. An admin's full-scope key claims any repository
+(that is what =-repos= was for) and still works for the protocol during
 a rotation. A merge request head from a fork is built in the target
 repository as untrusted: the claim carries no secrets, and only a runner
 started with =-untrusted= takes it. Same-repository heads were built by
@@ -1092,7 +1091,7 @@ so treat that machine as executing whatever your users push, and
 install the toolchains your builds need on it.
 
 A runner claims the oldest pending build among the repositories its key
-is attached to — for an admin key, the oldest in the instance. =-repos=
+is attached to; for an admin key, the oldest in the instance. =-repos=
 narrows within that set, which is what makes a runner outside the server
 practical: one on a machine that should build a single project, or that
 holds credentials for one deployment, stays on it.
@@ -1132,8 +1131,8 @@ podman. A runner without it builds trusted commits only.
 
 =gitbay dashboard= and =ssh git@<host> admin runners= list every key
 that has polled as a runner: the account, the key's fingerprint, when it
-last polled, the repositories it may claim — its attachments for a runner
-key, the =-repos= it asked for or =any= for an admin key — and the build
+last polled, the repositories it may claim (its attachments for a runner
+key, the =-repos= it asked for or =any= for an admin key), and the build
 it holds; =admin runners remove <fingerprint>= (=forget= until the next release) drops the row for a key
 that polled by mistake, the key itself untouched. =admin runners= also
 heads the list with the queue: builds
@@ -1142,13 +1141,13 @@ waited to be claimed (average and worst), and
 how many the reaper ended instead of a runner reporting them. A build a runner claimed and never
 reported is failed by the scheduler's minute tick, whether or not any
 runner is still alive: within about two minutes of its log stream ending
-with no outcome reported — the runner reports right after closing the
-stream, retrying for half a minute if gitbayd is unreachable — or, if no
+with no outcome reported (the runner reports right after closing the
+stream, retrying for half a minute if gitbayd is unreachable), or, if no
 stream was ever seen, at the deadline.
 
 Instance admin on the runner account only authorizes the claim/report
-protocol; it grants no repo access. A build that pushes back — a pages
-deploy, an archive publish, an automated MR branch — needs an explicit
+protocol; it grants no repo access. A build that pushes back (a pages
+deploy, an archive publish, an automated MR branch) needs an explicit
 grant on that repo: =repo access grant <owner/name> ci write=. Private
 repos likewise need at least read for the clone.
 
@@ -1156,8 +1155,8 @@ repos likewise need at least read for the clone.
 
 Builds run in a rootless podman container, one per job, with the
 workspace bind mounted and nothing else: the clone happens outside with
-the runner's key, so a step cannot read it. =-isolation none= keeps the
-old behaviour — steps on the host as the runner's user — for an instance
+the runner's key, so a step cannot read it. =-isolation none= runs
+steps on the host as the runner's user, for an instance
 where every repository is trusted. There is no automatic fallback: a
 runner started with =-isolation podman= that cannot find a working
 podman exits rather than running a build unsandboxed.
@@ -1203,8 +1202,8 @@ stopping the runner when a build is OOM-killed.
 A trusted build's home is its repository's, under
 =<workdir>/trusted-home/<owner>/<name>=, mounted into its containers as
 =HOME=: caches persist between trusted builds of one repository and are
-never read by another's. An untrusted build — a merge request head from
-a fork — gets =<workdir>/build-<id>-home=, new and empty, removed when
+never read by another's. An untrusted build (a merge request head from
+a fork) gets =<workdir>/build-<id>-home=, new and empty, removed when
 the build ends. Homes under =<workdir>/home= are from runners before
 krz/gitbay#255, which shared them with untrusted builds; nothing reads
 them any more, and they can be deleted.
@@ -1232,7 +1231,7 @@ make deploy-runner
 
 The script installs podman, delegates a subuid/subgid range to
 =ci-runner=, checks that user namespaces are enabled rather than
-assuming, enables lingering, and verifies rootless podman actually runs
+assuming, enables lingering, and verifies rootless podman runs
 as that user. It is idempotent.
 
 It also installs nftables. =make deploy-runner= ships
@@ -1276,8 +1275,8 @@ for p in $(pgrep -u ci-runner pasta); do cat /proc/$p/cgroup; done
 # 0::/system.slice/gitbay-runner.service/builds/trusted/build-<id>
 #+end_src
 
-A pasta process anywhere else — the runner's own =runner= cgroup, a
-user slice — means the builds table does not see that build's traffic
+A pasta process anywhere else (the runner's own =runner= cgroup, a
+user slice) means the builds table does not see that build's traffic
 and only the first table applies. Run
 =deploy/runner-auth-flood-test.sh= on the scratch repository (below),
 once as a push and once with =--untrusted=. It fails if the runner was
@@ -1313,7 +1312,7 @@ run with =-isolation none=, set it back to =yes=.
 *Restarting the runner is safe.* On SIGTERM it stops claiming, finishes
 the build in flight, reports it, and exits; the drop-in's
 =TimeoutStopSec=50min= covers the longest build, and its =KillMode=mixed=
-is what makes the signal reach the runner alone — under systemd's default
+is what makes the signal reach the runner alone: under systemd's default
 the build's container and the log session are signalled with it, and the
 runner drains a build that is already dead. So =make deploy-runner=
 waits for a running build rather than orphaning it, and a build's result
@@ -1330,7 +1329,7 @@ skips in the container CI runs in; run it on a Linux host with
 *Validate podman mode on a scratch repository before pointing the runner
 at real ones.* Every deploy that switched the whole instance to
 containers and failed took CI down with it. Instead: create a throwaway
-repository the runner account can read (public, or granted read — a
+repository the runner account can read (public, or granted read; a
 private one is "not found" to the runner and the build stays pending),
 give it one job that names the CI image, attach the runner's key to it,
 and deploy the runner with =-repos= naming only that repository. The
@@ -1353,7 +1352,7 @@ gitbay build log cmc/runner-scratch 1   # green: remove -repos, redeploy, delete
 
 *Do not deploy an isolating runner to a host that has not been
 prepared.* The runner is specified to refuse to start without a working
-podman rather than fall back to running builds unsandboxed — a fallback
+podman rather than fall back to running builds unsandboxed. A fallback
 that silently drops isolation is worse than a stopped runner, because
 nothing surfaces it. On an unprepared host that refusal stops every
 build on the instance.
@@ -1375,7 +1374,7 @@ sets it.
 
 Objects live content-addressed under =[lfs] root= (default
 =<server.root>/lfs=); =[lfs] max_object_bytes= caps a single object
-(512MB default). Storage sits behind a small interface — an
+(512MB default). Storage sits behind a small interface: an
 S3-compatible backend is a drop-in with the server proxying, and
 presigned URLs a later optimization. LFS objects do not travel with
 push mirrors (mirrors move git refs only), and gc does not yet collect
@@ -1387,7 +1386,7 @@ orphaned objects.
 on =<owner>.<domain>=. DNS needs a wildcard record =*.<domain>= to the
 server; ACME issues per-subdomain certificates on demand (only for
 owners that exist). The domain must not be the site host or a parent of
-it — pages content runs its own scripts and must stay off the forge's
+it; pages content runs its own scripts and must stay off the forge's
 origin.
 
 Users with repo admin claim custom domains with =repo domain add=.
@@ -1403,7 +1402,7 @@ The [[Threat-Model]] file is the reference for what the forge
 trusts and refuses to do. Operational checklist:
 
 - *Software checks.* =deploy/audit.sh= runs =go vet=, =govulncheck=
-  (the module list is deliberately short — review it on each release),
+  (the module list is deliberately short; review it on each release),
   and a short fuzz pass over every attacker-facing parser (pkt-line,
   commit, SSHSIG armor, OpenPGP key, SSH tokenizer). Run it before
   tagging a release. CI's own =vuln= job runs =govulncheck= nightly
@@ -1441,7 +1440,7 @@ answers and which commit serves, 503 when it does not.
 - *Database.* =gitbay.db= and its WAL live under =/var/lib/gitbay= (mode
   0750, owned by =gitbay=). The nightly archive plus provider snapshots
   are the recovery path; for tighter RPO, add continuous replication
-  (litestream) against the same file — it coexists with the WAL.
+  (litestream) against the same file; it coexists with the WAL.
 
 * Odds and ends
 

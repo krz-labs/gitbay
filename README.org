@@ -5,7 +5,7 @@
 
 Support gitbay through [[https://github.com/sponsors/ccleberg][GitHub Sponsors]].
 
-A CLI-first git forge. One binary, SQLite, and the system =git= — designed
+A CLI-first git forge. One binary, SQLite, and the system =git=, designed
 so the command line is the product and the web UI is a rendering of state
 the CLI already manages. Runs at [[https://gitbay.org]].
 
@@ -22,8 +22,8 @@ ssh git@gitbay.org issue create you/project --title "bug" --file - < body.md
 ssh git@gitbay.org repo log you/project --json
 #+end_src
 
-The =gitbay= CLI is ergonomics on top — instance profiles, repo inference
-from the origin remote, =$EDITOR= for long text — never a requirement. A
+The =gitbay= CLI is ergonomics on top (instance profiles, repo inference
+from the origin remote, =$EDITOR= for long text), never a requirement. A
 registry test enforces that every command stays reachable over bare ssh.
 
 Properties that follow from the design:
@@ -34,18 +34,18 @@ Properties that follow from the design:
   ever. Private repositories answer 404/not-found identically to
   nonexistent ones on every surface.
 - commit signatures (OpenPGP and SSHSIG) are verified against registered
-  keys and verified emails, with six distinct states — =verified=,
+  keys and verified emails, with six distinct states (=verified=,
   =signed_unknown_key=, =signed_email_mismatch=, =signed_key_expired=,
-  =signed_key_revoked=, =bad_signature=, =unsigned= — cached and
+  =signed_key_revoked=, =bad_signature=, =unsigned=), cached and
   invalidated by a global key epoch, so registering a key retroactively
   verifies old commits.
 - there is no server signing key. Server-created commits (web edits,
   merge/squash/rebase commits) display honestly as unsigned, and branches
   with =require_signed_commits= accept only fast-forward merges of
-  verified commits — enforced at push time and merge time.
+  verified commits, enforced at push time and merge time.
 - the web UI is server-rendered with no JavaScript required. In
   =view_only= mode the mutating routes are never registered on the mux;
-  browser sessions, where enabled, are minted over SSH (=web login=) —
+  browser sessions, where enabled, are minted over SSH (=web login=);
   there are no passwords.
 
 * Features
@@ -126,7 +126,7 @@ go test ./...        # e2e drives real git, ssh, sshd, and gpg binaries
 #+end_src
 
 Layout: =cmd/gitbay= (CLI), =cmd/gitbayd= (daemon, hooks, admin),
-=internal/control= (command registry — the single source of truth fronted
+=internal/control= (command registry: the single source of truth fronted
 by ssh and the JSON API), =internal/sshd= / =httpd= / =gitd= (transports),
 =internal/sig= (signature verification), =internal/policy= (access rules),
 =internal/store= (SQLite, migrations), =e2e/= (integration tests).
