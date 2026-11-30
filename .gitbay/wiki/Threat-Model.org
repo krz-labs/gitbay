@@ -24,17 +24,17 @@ matrix and the open gaps are in the [[file:Architecture/00-Overview.org][Archite
   emailed login link, =/login?token=...=: single-use, 15-minute expiry,
   and the response that consumes it carries =Cache-Control: no-store= so
   no intermediary keeps a copy. An operator running gitbay behind a
-  reverse proxy should configure that proxy to strip the query string
+  reverse proxy must configure that proxy to strip the query string
   from its own access logs. Tokens are stored only as SHA-256 hashes.
 - *Name a mail recipient in the log.* A queued mail is logged by its
   queue row id, never by address, and the relay's own error is redacted
   before it is logged because a rejection usually quotes the address it
   rejected. The unredacted error and the address stay on the row, which
   an instance admin reads on =/admin=: the database holds who, the log
-  holds which. One rule for every mail type — notifications, dependency
+  holds which. One rule for every mail type: notifications, dependency
   reports and login links all drain the same queue (krz/gitbay#173).
 - *Confirm the existence of private repositories.* Every surface answers
-  "not found" identically for a private repo and a nonexistent one — web
+  "not found" identically for a private repo and a nonexistent one: web
   pages, git transport, control commands, release asset downloads.
 
 * Trust boundaries
@@ -64,8 +64,8 @@ matrix and the open gaps are in the [[file:Architecture/00-Overview.org][Archite
   A browser session can create one, or grant access, only within 15
   minutes of signing in (=control.ReauthWindow=, #297). Git transport
   never runs over the API.
-- *Anonymous surfaces* — HTTPS clone of public repos, =git://= where
-  enabled, the read-only web UI — carry no credentials and expose only
+- *Anonymous surfaces* (HTTPS clone of public repos, =git://= where
+  enabled, the read-only web UI) carry no credentials and expose only
   public data. HTTP push is refused via a pkt-line =ERR=, never a 401.
 
 * Attacker-controlled parsers
@@ -89,7 +89,7 @@ Run =deploy/audit.sh= to exercise them plus =go vet= and =govulncheck=.
 
 Tokens (web sessions, login links, email verification, API bearer tokens,
 deploy/CI) are random 256-bit values. Only their SHA-256 hash is stored,
-and verification is a database index lookup on that hash — the secret
+and verification is a database index lookup on that hash. The secret
 itself is never compared in Go, so there is no timing oracle to exploit.
 Webhook payloads are signed outbound with HMAC-SHA256; the forge verifies
 no inbound HMAC.
@@ -219,7 +219,7 @@ Org is rendered by go-org, whose default configuration resolves
 refused outright (=orgConfig()= in =internal/httpd=): the file is never
 opened and the keyword stays the inert text it already was, so the rest
 of the document renders normally. There is no safe subset to allow
-instead — an absolute path skips go-org's relative-path join, a relative
+instead: an absolute path skips go-org's relative-path join, a relative
 one resolves against the daemon's working directory, and the content
 came from a git object rather than a checkout, so there is no directory
 to scope a read to. Markdown is goldmark, which has no include
@@ -227,7 +227,7 @@ mechanism. go-org's parse warnings are discarded rather than logged, so
 pushed content cannot write to the server's log.
 
 Org output is then sanitized (bluemonday UGC policy) because go-org
-passes raw HTML through — export blocks and inline export snippets —
+passes raw HTML through (export blocks and inline export snippets)
 while goldmark drops it and needs no pass. The policy admits chroma's
 short token classes and nothing else.
 
@@ -292,7 +292,7 @@ runner, polling over SSH, clones the commit and runs its steps.
   boundary — the flag constrained a process that was already running
   arbitrary repository code, and under podman that code no longer runs in
   the runner's process context. Under =-isolation none= there is no
-  container and the flag should be on.
+  container and the flag must be on.
 - *Images are provisioned by the operator, not fetched by a build.* The
   runner passes =--pull=never=, so =image:= chooses among what the host
   already has rather than naming anything on the internet. On an

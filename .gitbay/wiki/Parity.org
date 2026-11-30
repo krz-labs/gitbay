@@ -6,16 +6,16 @@ dispatch the same control commands rather than reimplementing them, so
 they cannot drift. This page is updated in the merge request that
 changes a row.
 
-Three surfaces now: the CLI over SSH, the web, and the iOS client
+Three surfaces: the CLI over SSH, the web, and the iOS client
 (krz/gitbay-ios). A =no= in the cli column is a defect, not a
-preference — it means some surface reached around the registry and
+preference: it means some surface reached around the registry and
 stranded a capability where only it can reach.
 
 * Rule
 
 A capability lands over SSH first. If it belongs to the
 triage/review/respond loop, it lands on the web in the same merge
-request. Nothing is held back from a surface any more (#234): the
+request. Nothing is held back from a surface (#234): the
 registry has no flag for it, and what a caller may do is the account's
 rights narrowed by the scope of the key or token it arrived with,
 decided in one place. A =no= in the web or ios column is a page nobody
@@ -88,8 +88,8 @@ lists them beside the reviews they staled, and the iOS client has a
 Revisions section. =mr range-diff= compares two heads: the iOS client shows it from a
 revision to the one before, as text; the web renders the same view, with
 a "compare to previous" link on each revision after the first. Batched
-review — draft diff comments held with =mr comment --pending= and sent
-together with =--comment=/=--discard= or a verdict — is built and the
+review (draft diff comments held with =mr comment --pending= and sent
+together with =--comment=/=--discard= or a verdict) is built and the
 web uses it: composing review comments before publishing them is the same
 round trip as the CLI's =--pending= flag.
 
@@ -150,10 +150,10 @@ asset from the releases page streams the file to =release asset add= on
 stdin, capped at =max_asset_bytes=.
 
 Issue, MR and release bodies, and their comments, carry the markup they
-were written in — =--format md|org= on create, comment and edit, stored
+were written in: =--format md|org= on create, comment and edit, stored
 alongside the text so changing a preference later cannot reinterpret
 prose that already exists. Every surface *renders* the stored format, and
-every surface now offers the choice: the web's create forms, and the iOS
+every surface offers the choice: the web's create forms, and the iOS
 composer on create, edit and comment. An edit starts on the format its
 body was stored in, since starting elsewhere would silently reinterpret
 it on the next save. Diff-line comments have no format column and are
@@ -171,7 +171,7 @@ see is the rendering the thread will show, autolinks included. It is a
 round trip rather than a live preview because the instance serves no
 JavaScript, the same way the blob page's rendered/source toggle works.
 The row is =n/a= on the CLI: a terminal has no form to preview, and
-=issue show= already renders. Diff-line comments are left out — they
+=issue show= already renders. Diff-line comments are left out: they
 sit inside the diff, where a page-level preview has nowhere to go.
 
 The iOS client previews a draft under the editor with the renderer its
@@ -330,9 +330,8 @@ A README or wiki page's org renders per surface: the web through
 go-org, the iOS client through the shared OrgSwift package
 (=krz/org-swift=). OrgSwift is held to orgo's output by the
 =krz/org-conformance= corpus — golden renderings from orgo, itself
-diffed against Emacs =ox-html= — so constructs the iOS client used to
-approximate (tables, footnotes, timestamps, heading tags, nested lists)
-now render the way the reference does. go-org is not yet on the corpus.
+diffed against Emacs =ox-html= — so tables, footnotes, timestamps, heading tags and nested lists
+render the way the reference does. go-org is not yet on the corpus.
 
 * Discovery
 
@@ -399,7 +398,7 @@ a 404: bookmarks are the viewer's own, only a user has snippets, and
 people is the org admin panel. The log counts what the graph over it
 counts — a user's own events, an organization's repositories' — on
 public repositories only; =activity.atom= is the feed that goes back
-further. The CLI's =profile show= is unchanged and still returns all of
+further. The CLI's =profile show= returns all of
 it at once. The iOS client decodes and renders both formats,
 through the same OrgSwift path a README takes.
 
@@ -480,7 +479,7 @@ instance has SMTP configured; there is no separate switch. The response
 never says whether the account exists. It is =n/a= on iOS for the same
 reason it is on the CLI, from the other end: the app authenticates with
 a bearer token pasted at sign-in, so a one-time link into the web
-unlocks nothing it can use.
+gives it nothing it can use.
 
 The account export bundle is =n/a= on iOS on the archive-download
 argument above — a JSON bundle has nowhere useful to land on a phone,
@@ -521,7 +520,7 @@ when there is none.
 =/admin/users= carries the account list with the command's state
 filter and cursor, and promote, demote, disable and enable per row;
 demote and disable ask for the username to be typed. The rest is a
-page nobody has built yet rather than a refusal — see below. Account
+page nobody has built yet rather than a refusal; see below. Account
 creation and deletion stay on the command line on purpose: one takes a
 key, the other cannot be undone.
 
@@ -544,8 +543,8 @@ key, the other cannot be undone.
 symbols= take
 =--limit <n>= and =--cursor <c>=. Cursors are opaque; each page carries
 the next one. Without the flags a list stays as it was, so existing
-scripts are unchanged — for =build list= that means the newest fifty
-matching builds, which is what the cursor now reaches past. The web
+scripts are unchanged; for =build list= that means the newest fifty
+matching builds, which is what the cursor reaches past. The web
 pages the issue and merge request lists at fifty and the builds list at
 thirty with the same cursors; iOS pages with them too.
 
@@ -554,9 +553,8 @@ thirty with the same cursors; iOS pages with them too.
 Build secrets, mirror configuration and tokens, custom domain claims,
 web session listing and revocation, deploy keys, and most of instance
 administration have no web page yet; the iOS client has each of them
-(krz/gitbay-ios 1.14.0). Until #234 these were refused outright on the
-other surfaces; the refusal is gone, so each is now a page waiting to
-be built rather than a rule. A credential still
+(krz/gitbay-ios 1.14.0). The other surfaces do not refuse them (#234);
+each is a page waiting to be built rather than a rule. A credential still
 travels on stdin wherever it is set, since argv is world-readable in
 /proc and the audit log keeps flag values.
 
